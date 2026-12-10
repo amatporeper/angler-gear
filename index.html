@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Angler Gear — perlengkapan memancing pilihan untuk setiap petualangan.">
   <title>Angler Gear | Fishing Supply</title>
-
- <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K54NR6J7"></script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K54NR6J7"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -2093,8 +2092,35 @@
     // ==========================================================================
     // ANIMASI PERPINDAHAN HALAMAN (SCROLL REVEAL, SMOOTH NAV & ACTIVE SPY)
     // ==========================================================================
+    const SECTION_TITLES = {
+      home: 'Beranda — Angler Gear | Fishing Supply',
+      products: 'Katalog Produk — Angler Gear',
+      about: 'Tentang Kami — Angler Gear',
+      info: 'Informasi Belanja — Angler Gear',
+      reviews: 'Ulasan Pelanggan — Angler Gear',
+      contact: 'Hubungi Kontak — Angler Gear'
+    };
+
+    let lastTrackedSection = 'home';
+    document.title = SECTION_TITLES.home;
+
+    function updatePageTitleAndTrack(sectionId, forceTrack = false) {
+      const newTitle = SECTION_TITLES[sectionId] || SECTION_TITLES.home;
+      if (document.title !== newTitle) {
+        document.title = newTitle;
+      }
+      if (forceTrack || lastTrackedSection !== sectionId) {
+        lastTrackedSection = sectionId;
+        trackEvent('page_view', {
+          page_title: newTitle,
+          page_location: `${window.location.origin}${window.location.pathname}#${sectionId}`,
+          page_path: `/#${sectionId}`
+        });
+      }
+    }
+
     const navLinks = document.querySelectorAll('#nav a');
-    const trackedSections = ['home', 'products', 'about', 'info', 'contact']
+    const trackedSections = ['home', 'products', 'about', 'info', 'reviews', 'contact']
       .map(id => document.getElementById(id))
       .filter(Boolean);
 
@@ -2108,6 +2134,11 @@
 
         e.preventDefault();
         document.getElementById('nav').classList.remove('open');
+
+        // Perbarui judul halaman & kirim page_view baru ke GA4 (Kode A)
+        const cleanId = targetId.replace('#', '');
+        history.replaceState(null, '', targetId);
+        updatePageTitleAndTrack(cleanId, true);
 
         // Paksa tampil jika section belum ter-reveal
         targetEl.classList.add('is-visible');
@@ -2152,6 +2183,8 @@
           currentId = section.id;
         }
       });
+
+      updatePageTitleAndTrack(currentId, false);
 
       navLinks.forEach(link => {
         link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
