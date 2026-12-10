@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Angler Gear — perlengkapan memancing pilihan untuk setiap petualangan.">
-  <title>Angler Gear | Fishing Supply</title>
+  <title>Beranda - Angler Gear</title>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K54NR6J7"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
-
+ 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Menggunakan kombinasi font Outfit (tegas & modern) dan Plus Jakarta Sans (sangat jelas dibaca) -->
@@ -2090,34 +2090,43 @@
     });
 
     // ==========================================================================
-    // ANIMASI PERPINDAHAN HALAMAN (SCROLL REVEAL, SMOOTH NAV & ACTIVE SPY)
+    // ANIMASI PERPINDAHAN HALAMAN & JUDUL TAB DINAMIS (UNTUK GA4 PAGES & SCREENS)
     // ==========================================================================
     const SECTION_TITLES = {
-      home: 'Beranda — Angler Gear | Fishing Supply',
-      products: 'Katalog Produk — Angler Gear',
-      about: 'Tentang Kami — Angler Gear',
-      info: 'Informasi Belanja — Angler Gear',
-      reviews: 'Ulasan Pelanggan — Angler Gear',
-      contact: 'Hubungi Kontak — Angler Gear'
+      home: 'Beranda - Angler Gear',
+      products: 'Produk - Angler Gear',
+      about: 'Tentang Kami - Angler Gear',
+      info: 'Info Belanja - Angler Gear',
+      reviews: 'Ulasan Pelanggan - Angler Gear',
+      contact: 'Kontak - Angler Gear'
     };
 
-    let lastTrackedSection = 'home';
-    document.title = SECTION_TITLES.home;
+    let lastTrackedSection = '';
 
     function updatePageTitleAndTrack(sectionId, forceTrack = false) {
-      const newTitle = SECTION_TITLES[sectionId] || SECTION_TITLES.home;
-      if (document.title !== newTitle) {
-        document.title = newTitle;
-      }
-      if (forceTrack || lastTrackedSection !== sectionId) {
-        lastTrackedSection = sectionId;
+      const validId = SECTION_TITLES[sectionId] ? sectionId : 'home';
+      const newTitle = SECTION_TITLES[validId];
+
+      // 1. Ubah judul tab browser (<title>) secara langsung
+      document.title = newTitle;
+      const titleEl = document.querySelector('title');
+      if (titleEl) titleEl.textContent = newTitle;
+
+      // 2. Kirim page_view ke Google Analytics 4 jika berpindah bagian/halaman
+      if (forceTrack || lastTrackedSection !== validId) {
+        lastTrackedSection = validId;
+        const virtualPath = validId === 'home' ? '/angler-gear/' : `/angler-gear/${validId}`;
         trackEvent('page_view', {
           page_title: newTitle,
-          page_location: `${window.location.origin}${window.location.pathname}#${sectionId}`,
-          page_path: `/#${sectionId}`
+          page_location: `${window.location.origin}${virtualPath}`,
+          page_path: virtualPath
         });
       }
     }
+
+    // Deteksi halaman awal berdasarkan hash URL (jika ada)
+    const initialHash = window.location.hash.replace('#', '') || 'home';
+    updatePageTitleAndTrack(initialHash, true);
 
     const navLinks = document.querySelectorAll('#nav a');
     const trackedSections = ['home', 'products', 'about', 'info', 'reviews', 'contact']
@@ -2137,7 +2146,7 @@
 
         // Perbarui judul halaman & kirim page_view baru ke GA4 (Kode A)
         const cleanId = targetId.replace('#', '');
-        history.replaceState(null, '', targetId);
+        history.pushState(null, '', targetId);
         updatePageTitleAndTrack(cleanId, true);
 
         // Paksa tampil jika section belum ter-reveal
